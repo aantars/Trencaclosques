@@ -7,7 +7,7 @@ Juego de puzzles 2D para iPad y cualquier navegador: mueve los objetos para abri
 La web lista para publicar está en `docs/`. En GitHub: **Settings > Pages > Deploy from a branch > `main` y `/docs`**.
 Quedará en https://aantars.github.io/Trencaclosques/
 
-Para jugar sin internet en el iPad: abre la dirección en Safari, entra en «Cambiar de jugador» y espera a ver «Listo para jugar sin internet». Después, Compartir > Añadir a pantalla de inicio, y abre siempre el juego desde ese icono.
+Para jugar sin internet en el iPad: abre la dirección en Safari, pulsa «Jugadores» y espera a ver «Listo para jugar sin internet». Después, Compartir > Añadir a pantalla de inicio, y abre siempre el juego desde ese icono.
 
 ## Progreso de los jugadores
 Se guarda en cada dispositivo (localStorage, clave `pasito2d.v1`). Para que una versión nueva no lo borre:

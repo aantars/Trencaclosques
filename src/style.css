@@ -45,3 +45,9 @@ input{font:inherit;font-size:20px;font-weight:650;width:100%;min-height:54px;bor
 @media(max-width:480px){.paces{grid-template-columns:1fr}.ttl{display:none}}
 @media(max-height:560px) and (orientation:landscape){.side,.win{padding:16px}.big .star{width:44px;height:44px}.win h2{font-size:24px}.win li{padding:2px}.sum b{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.side,.win{animation:none}}
+
+.form{padding:20px 24px 0;gap:0}.form header{margin-bottom:0}.form h3,.form label{margin:8px 0 4px}.form input{min-height:48px}.form .chars{gap:4px 8px}.form .char{padding:3px 3px 0;line-height:1.15}.form .face.big{width:min(100%,9.5vh);margin:0 auto;border-radius:16px}.form .pace{padding:8px 10px}.form .pace small{line-height:1.2;font-size:13px}.form .paces{gap:8px}
+.foot{position:sticky;bottom:0;background:var(--paper);margin:auto -24px 0;padding:12px 24px 18px;flex-wrap:nowrap;border-top:2px solid var(--line);z-index:1}.foot .main,.foot .warn{min-height:52px}
+.prow{display:flex;gap:8px;align-items:center;border-radius:24px;background:#eef4f2;padding-right:8px}.prow .person{flex:1;background:none}.prow.now{background:#ffeaa6}.prow .ico{background:#fffdf6}.person u,.me u{text-decoration:none;font-weight:750;display:flex;align-items:center;gap:4px;border-radius:14px;padding:7px 12px 7px 8px}.person u{background:var(--coral);color:#fff}.person small{white-space:nowrap}.me u{background:#e6f0f1;font-size:15px}.me u svg,.person u svg{width:20px;height:20px}
+@media(max-width:1000px){.me u{padding:8px;font-size:0;gap:0}}
+@media(max-aspect-ratio:1/1){.form{max-height:78%}}
