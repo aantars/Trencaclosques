@@ -29,7 +29,7 @@ export const store = {
   total: p => Object.values(p.best).reduce((a, b) => a + b.score, 0), stars: p => Object.values(p.best).reduce((a, b) => a + b.stars, 0),
 };
 // Llegar da 1000. Suman la economía de movimientos, la rapidez y acertar a la primera. Medio multiplica x1,25 y drástico x1,5.
-export const MULT = { suave: 1, medio: 1.25, drastico: 1.5 };
+export const MULT = { suave: 1, medio: 1.25, drastico: 1.5, extremo: 2 };
 export function score({ moves, par, time, target, tries, pace }) {
   const m = Math.max(0, 500 - 100 * Math.max(0, moves - par)), t = Math.round(Math.max(0, Math.min(1, 2 - time / target)) * 300), a = tries <= 1 ? 300 : tries === 2 ? 150 : 0;
   const mult = MULT[pace] || 1;

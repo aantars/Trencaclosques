@@ -1,6 +1,6 @@
 // Animación en bucle que explica un objeto: un mini-nivel de verdad que juega una mano dibujada
 import { Game } from './game.js'; import { V, withView, raster } from './stage.js'; import { K, X } from './logic.js'; import { INTRO } from './worlds.js'; import { wrap, p, ln } from './toons.js';
-const ground = (H, t, c = []) => Array.from({ length: H }, (_, y) => t.map((g, x) => c.some(q => q[0] === x && q[1] === y) ? 'c' : g !== null && y >= g ? '#' : '.').join('')), _ = null;
+const ground = (H, t, c = []) => Array.from({ length: H }, (_, y) => t.map((g, x) => c.some(q => q[0] === x && q[1] === y) ? c.find(q => q[0] === x && q[1] === y)[2] || 'c' : g !== null && y >= g ? '#' : '.').join('')), _ = null;
 const mk = (H, t, start, goal, objects, extra = {}, c) => ({ map: ground(H, t, c), start, goal, objects, par: 1, ...extra }), crate = (x, y, z) => ({ type: 'box', skin: 'crate', at: [x, y], zone: [z] });
 // pasos: ['drag', objeto, posición, mitad] · ['tap', objeto] · ['go', x, y] · ['goo', objeto] · ['end'] camina a la puerta
 const DEMO = {
@@ -17,6 +17,10 @@ const DEMO = {
   key: () => [mk(5, [4, 4, 4, 4, 4, 4, 4, 4], [0, 3], [7, 3], [], { key: [3, 3], locks: [[5, 1, 3]] }), [['go', 3, 3], ['wait', .7], ['end']]],
   canon: () => [mk(5, [4, 4, 4, _, _, _, 4, 4], [0, 3], [7, 3], [{ type: 'box', skin: 'canon', canon: true, at: [1, 3], zone: [[0, 0, 2]] }]), [['drag', 0, K(2, 3)], ['end']]],
   ufo: () => [mk(5, [4, 4, _, _, _, _, 2, 2], [0, 3], [7, 1], [{ type: 'slide', skin: 'ufo', w: 1, path: [[2, 4], [5, 4], [5, 2]], init: 5 }]), [['drag', 0, 0], ['go', 2, 3], ['drag', 0, 5], ['end']]],
+  cloud: () => [mk(5, [4, 4, _, _, _, 4, 4], [0, 3], [6, 3], [{ type: 'box', skin: 'cloud', float: true, at: [2, 1], zone: [[2, 1, 4, 4]] }]), [['drag', 0, K(3, 4)], ['end']]],
+  bomb: () => [mk(5, [4, 4, 4, 4, 4, 4, 4, 4], [0, 3], [7, 3], [{ type: 'box', skin: 'bomb', boom: true, at: [2, 3], zone: [[0, 0, 4]] }], { rocks: [[5, 1, 3]] }), [['drag', 0, K(4, 3)], ['wait', .5], ['end']]],
+  ice: () => [mk(5, [4, 4, 4, 4, 4, _, _, 4, 4], [1, 3], [8, 3], [crate(3, 3, [0, 0, 4])], {}, [[2, 4, 'i'], [3, 4, 'i'], [4, 4, 'i']]), [['drag', 0, K(0, 3)], ['wait', .2], ['end']]],
+  cube: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [{ type: 'box', skin: 'cube', once: true, at: [1, 3], zone: [[0, 0, 3]] }]), [['drag', 0, K(3, 3)], ['wiggle', 0], ['end']]],
   boss: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [crate(2, 3, [0, 0, 3])]), [['goo', 0], ['clean', 0], ['drag', 0, K(3, 3)], ['end']]],
 };
 const HAND = p('M44 116Q30 96 14 78Q6 66 16 60Q26 58 38 72V20Q38 8 49 8Q60 8 60 20V52Q62 46 70 47Q79 48 79 58Q82 52 90 54Q98 56 98 66Q102 62 108 66Q114 70 112 80Q112 104 100 118Z', '#fff') + ln('M60 52V68M79 58V70M98 66V76', 4); let hand = null;
@@ -35,7 +39,7 @@ export class Demo {
   async play() {
     const G = this.G, f = this.f, pt = (i, p, h) => this.in(() => G.scr(...G.mid(i, p, h))); while (!this.dead) {
       await this.wait(.6); for (const [k, a, b, h] of this.steps) { if (this.dead) return; if (k === 'wait') { await this.wait(a); continue; }
-        if (k === 'goo') { G.throwAt(a); await this.wait(1.5); continue; } if (k === 'go') { G.go(K(a, b)); await this.wait(.1); await this.idle(); await this.wait(.25); continue; } if (k === 'end') { this.wait(.4, t => { f.a = 1 - t; }); const n = this.wins; G.go(G.L.goal); let t = 0; await this.until(dt => (t += dt) > 9 || this.wins > n); continue; }
+        if (k === 'wiggle') { const q = pt(a, undefined, h); await this.hand(...q, .3); f.z = .82; await this.wait(.15); this.in(() => G.wiggle(a)); await this.wait(.5); f.z = 1; continue; } if (k === 'goo') { G.throwAt(a); await this.wait(1.5); continue; } if (k === 'go') { G.go(K(a, b)); await this.wait(.1); await this.idle(); await this.wait(.25); continue; } if (k === 'end') { this.wait(.4, t => { f.a = 1 - t; }); const n = this.wins; G.go(G.L.goal); let t = 0; await this.until(dt => (t += dt) > 9 || this.wins > n); continue; }
         const q = pt(a, undefined, h); await this.hand(...q); if (k === 'clean') { for (let i = 0; i < 3; i++) { f.z = .8; await this.wait(.13); this.in(() => { G.down(...q); G.up(...q); }); f.z = 1; await this.wait(.3); } continue; }
         f.z = .82; await this.wait(.18); if (k === 'tap') { this.in(() => { G.down(...q); G.up(...q); }); f.z = 1; await this.wait(.6); await this.idle(); continue; }
         const e = pt(a, b, h), L = G.L.objects[a], via = L.pts && L.path.length > 2 ? pt(a, 3) : null, lift = L.type === 'box' ? this.v.s * .5 : 0; this.in(() => G.down(...q)); const slide = async (m, n, d) => this.wait(d, t => { f.x = m[0] + (n[0] - m[0]) * t; f.y = m[1] + (n[1] - m[1]) * t - Math.sin(t * Math.PI) * lift; this.in(() => G.moveTo(f.x, f.y)); }); if (via) { await slide(q, via, .7); await slide(via, e, .6); } else await slide(q, e, 1); await this.wait(.15); this.in(() => G.up(...e)); f.z = 1; await this.wait(.5); await this.idle(); }

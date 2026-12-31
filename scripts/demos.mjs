@@ -1,15 +1,15 @@
 // Comprueba que la animación de cada objeto nuevo completa su bucle dos veces sin caerse. SHOTS=<carpeta> guarda fotogramas
-import { createRequire } from 'module';
+import { createRequire } from 'module'; import { INTRO, LEVELS } from '../src/levels.js';
 const { chromium } = createRequire('/')('playwright');
 const url = process.env.URL || 'http://localhost:5201/', D = process.env.SHOTS, b = await chromium.launch();
-const N = { plat: 0, crate: 0, shroom: 2, bar: 4, slideh: 6, boss: 9, gate: 10, crumble: 13, pipe: 20, twin: 24, ghost: 30, key: 34, canon: 40, ufo: 44 };
+const N = { ...INTRO, boss: 9 }; if (process.env.ONLY) for (const k in N) if (!process.env.ONLY.split(',').includes(k)) delete N[k];
 const seen = {};
 let bad = 0;
 
 async function job(n) {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true }), p = await c.newPage(), errs = [], max = {};
   p.on('pageerror', e => errs.push(e.message));
-  const best = Object.fromEntries(Array.from({ length: n }, (_, i) => [`w${Math.floor(i / 10) + 1}-${i % 10 + 1}`, { score: 1500, stars: 2 }]));
+  const best = Object.fromEntries(LEVELS.slice(0, n).map(l => [l.id, { score: 1500, stars: 2 }]));
   await p.addInitScript(d => localStorage.setItem('pasito2d.v1', d), JSON.stringify({ v: 2, last: 't', sound: false, profiles: [{ id: 't', name: 'Leo', char: 'paca', pace: 'medio', seen: n + 1, at: n, best }] }));
   await p.goto(url);
   await p.waitForFunction(() => window.__pasito?.over.hero);

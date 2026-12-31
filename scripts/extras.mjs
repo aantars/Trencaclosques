@@ -1,11 +1,12 @@
 // Comprueba el nivel de comienzo manual y la copia de seguridad (guardar, perderlo todo y recuperar). SHOTS=<carpeta> guarda capturas
 import { createRequire } from 'module';
 import fs from 'fs';
+import { LEVELS, BASE } from '../src/levels.js';
 const { chromium } = createRequire('/')('playwright');
 const url = process.env.URL || 'http://localhost:5201/', D = process.env.SHOTS, b = await chromium.launch(), KEY = 'pasito2d.v1';
 let bad = 0;
 const is = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK' : 'MAL', n, x); };
-const best = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [`w${Math.floor(i / 10) + 1}-${i % 10 + 1}`, { score: 1500, stars: 2 }]));
+const best = n => Object.fromEntries(LEVELS.slice(0, n).map(l => [l.id, { score: 1500, stars: 2 }]));
 const player = (id, name, n) => ({ id, name, char: 'paca', pace: 'medio', seen: n + 1, at: n, best: best(n) });
 async function open(profiles, size = { width: 1180, height: 820 }) {
   const c = await b.newContext({ viewport: size, acceptDownloads: true }), p = await c.newPage();
@@ -38,6 +39,17 @@ async function manual() {
   await p.click('#me'); await p.click('[data-e]'); await p.click('#beg'); await p.click('[data-w="0"]'); await p.click('[data-n="1"]'); await p.click('.pick #yes'); await p.click('#ok'); await idle(p);
   q = (await data(p)).profiles[0];
   is('volver atrás no borra niveles jugados', ['w1-1', 'w1-2', 'w1-3'].every(k => q.best[k]?.score === 1500) && !q.best['w1-4'] && q.at === 1, JSON.stringify([q.at, q.seen]));
+}
+
+async function worlds() { // mundos de 20 niveles, y quien ya había terminado los 50 primeros
+  const p = await open([{ ...player('t', 'Leo', 50), seen: 50, at: 49 }]);
+  await p.waitForFunction(() => { const o = window.__pasito.over; return o.hero && !o.busy && o.seen === 51; }, null, { timeout: 20000 }); await p.waitForTimeout(900); await snap(p, 'mundo6');
+  is('quien terminó los 50 niveles ve abierto el mundo 6', /6-1/.test(await p.innerText('#node')), await p.innerText('#node'));
+  await p.click('#me'); await p.click('[data-e]'); is('hay cuatro dificultades', (await p.$$('.pace')).length === 4); await p.click('[data-p="extremo"]'); await p.waitForTimeout(300); await snap(p, 'extremo');
+  await p.click('#beg'); is('hay siete mundos', (await p.$$('[data-w]')).length === 7); await p.click('[data-w="6"]'); is('el mundo 7 tiene 20 niveles', (await p.$$('[data-n]')).length === 20); await p.click('[data-n="19"]'); await snap(p, 'elegir7');
+  is('al pasar a un mundo corto se queda dentro', await (async () => { await p.click('[data-w="0"]'); const a = await p.innerText('.pk'); await p.click('[data-w="6"]'); await p.click('[data-n="19"]'); return /1-10/.test(a); })());
+  await p.click('.pick #yes'); await p.click('#ok'); await idle(p); await p.waitForTimeout(900); await snap(p, 'castillo7'); const q = (await data(p)).profiles[0]; is('empieza en 7-20 en Extremo', q.at === 89 && q.pace === 'extremo' && Object.keys(q.best).length === 89);
+  await p.click('#node'); await p.waitForFunction(() => window.__pasito.game?.live, null, { timeout: 30000 }); await p.evaluate(() => { const g = window.__pasito.game; g.boss && (g.boss.off = true); g.win(); }); await p.waitForFunction(() => document.body.dataset.screen === 'win', null, { timeout: 20000 }); await p.waitForTimeout(900); await snap(p, 'final'); is('mensaje final', /7 mundos/.test(await p.innerText('body')));
 }
 
 async function fresh() {
@@ -76,7 +88,7 @@ async function copy() {
   is('se puede jugar después', true);
 }
 
-await Promise.all([manual, fresh, copy].map(f => f().catch(e => { bad++; console.log('MAL', f.name, e.message.split('\n').slice(0, 3).join(' ')); })));
+await Promise.all([manual, fresh, worlds, copy].filter(f => !process.env.ONLY || process.env.ONLY === f.name).map(f => f().catch(e => { bad++; console.log('MAL', f.name, e.message.split('\n').slice(0, 3).join(' ')); })));
 await b.close();
 console.log(bad ? bad + ' fallos' : 'todo bien');
 process.exit(bad ? 1 : 0);

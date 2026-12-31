@@ -61,3 +61,4 @@ export const CLIPS = {
 export const VB = [-40, -56, 324, 324]; // encuadre de los fotogramas
 export const wrap = (g, vb, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${w}" height="${h}">${g}</svg>`;
 export const frame = (name, clip, t) => toon(name, CLIPS[clip].f(t, name));
+export const face = (x, y, o = {}) => { const q = { eye: o.shut ? .08 : 1, look: o.look || [.2, .2], m: 0 }, r = o.r || 11, d = o.d || 15, lid = o.lid || '#0003'; return eye(x - d, y, r, q, { lid, open: o.a ?? .7, k: .45 }) + eye(x + d, y, r * (o.k || .85), q, { lid, open: o.b ?? .7, k: .45 }) + (o.grr ? ln(`M${x - d - r} ${y - r - 7}L${x - d + r} ${y - r + 1}M${x + d + r} ${y - r - 7}L${x + d - r} ${y - r + 1}`, 6) : ''); };
