@@ -1,7 +1,8 @@
 // Lienzo 2D: convierte los dibujos vectoriales en imágenes nítidas y compone la escena
 import { CLIPS, frame, VB, wrap, INK } from './toons.js'; import { BACK, PAL, SPR, terrain, EXT } from './art.js'; import { BOSS, GOO } from './art-mundos.js';
-export const canvas = document.getElementById('c'), g = canvas.getContext('2d', { alpha: false });
+export const canvas = document.getElementById('c'); export let g = canvas.getContext('2d', { alpha: false });
 export const V = { w: 0, h: 0, d: 1, s: 60, ox: 0, oy: 0 }; // s: píxeles por casilla
+export function withView(ctx, view, f) { const a = g, b = { ...V }; g = ctx; Object.assign(V, view); try { return f(); } finally { g = a; Object.assign(V, b); } } // f debe usar V y g solo de forma síncrona
 export async function raster(svg, w, h) { const i = new Image(), u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); i.src = u; try { await i.decode(); } catch { await new Promise(r => { if (i.complete) r(); else i.onload = i.onerror = r; }); } const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); return c; }
 export function measure(W0 = 16) { V.W = W0; V.w = innerWidth; V.h = innerHeight; V.d = Math.min(devicePixelRatio || 1, 2); const W = Math.round(V.w * V.d), H = Math.round(V.h * V.d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const top = 96; V.s = Math.min(V.w / (W0 + .9), (V.h - top) / 9.1); V.ox = (V.w - V.s * W0) / 2; const free = V.h - top - V.s * 9.1; V.oy = top + free * .55; }
 const memo = new Map(); const once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };

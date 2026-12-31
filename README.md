@@ -1,4 +1,4 @@
-# Pasito
+# Trencaclosques
 
 Juego de puzzles 2D para iPad y cualquier navegador: mueve los objetos para abrir camino y lleva a tu personaje hasta la puerta.
 5 mundos, 50 niveles, 3 dificultades (150 puzzles), jefes, mapa con islas, varios jugadores y uso sin internet.
@@ -18,6 +18,7 @@ Se guarda en cada dispositivo (localStorage, clave `pasito2d.v1`). Para que una 
 ## Desarrollo
 - `npm install`, `npm run dev`
 - `npm run build` genera `docs/`. No borres los archivos antiguos de `docs/assets`: los necesitan los dispositivos que aún no se han actualizado
+- `node scripts/demos.mjs` prueba las animaciones de los objetos y `node scripts/extras.mjs` el nivel manual y la copia de seguridad
 - `node scripts/update.mjs <docs anterior> <docs nueva> [docs siguiente]` prueba que actualizar no deja el juego en blanco ni pierde avances
 - `npm test` comprueba los 150 puzzles (solución, movimientos ideales y orden en que se estrenan los objetos)
 - `node scripts/e2e.mjs 0 4` juega un cuarto de los puzzles en un navegador; `node scripts/flow.mjs` prueba mapa, ayudas, jefes y uso sin conexión (necesitan Playwright; la dirección va en `URL`)
