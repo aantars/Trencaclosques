@@ -3,7 +3,7 @@ import { Game } from './game.js'; import { V, withView, raster } from './stage.j
 const ground = (H, t, c = []) => Array.from({ length: H }, (_, y) => t.map((g, x) => c.some(q => q[0] === x && q[1] === y) ? c.find(q => q[0] === x && q[1] === y)[2] || 'c' : g !== null && y >= g ? '#' : '.').join('')), _ = null;
 const mk = (H, t, start, goal, objects, extra = {}, c) => ({ map: ground(H, t, c), start, goal, objects, par: 1, ...extra }), crate = (x, y, z) => ({ type: 'box', skin: 'crate', at: [x, y], zone: [z] });
 // pasos: ['drag', objeto, posición, mitad] · ['tap', objeto] · ['go', x, y] · ['goo', objeto] · ['end'] camina a la puerta
-const DEMO = {
+export const DEMO = {
   plat: () => [mk(5, [4, 4, _, 2, 2, 2, 2], [0, 3], [6, 1], [{ type: 'slide', skin: 'plat', w: 1, path: [[2, 2], [2, 4]], init: 2 }]), [['go', 2, 3], ['drag', 0, 0], ['end']]],
   crate: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [crate(1, 3, [0, 0, 3])]), [['drag', 0, K(3, 3)], ['end']]],
   shroom: () => [mk(6, [5, 5, 5, 5, 2, 2, 2], [0, 4], [6, 1], [{ type: 'box', skin: 'shroom', bounce: true, at: [1, 4], zone: [[0, 0, 3]] }]), [['drag', 0, K(3, 4)], ['end']]],
@@ -21,6 +21,26 @@ const DEMO = {
   bomb: () => [mk(5, [4, 4, 4, 4, 4, 4, 4, 4], [0, 3], [7, 3], [{ type: 'box', skin: 'bomb', boom: true, at: [2, 3], zone: [[0, 0, 4]] }], { rocks: [[5, 1, 3]] }), [['drag', 0, K(4, 3)], ['wait', .5], ['end']]],
   ice: () => [mk(5, [4, 4, 4, 4, 4, _, _, 4, 4], [1, 3], [8, 3], [crate(3, 3, [0, 0, 4])], {}, [[2, 4, 'i'], [3, 4, 'i'], [4, 4, 'i']]), [['drag', 0, K(0, 3)], ['wait', .2], ['end']]],
   cube: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [{ type: 'box', skin: 'cube', once: true, at: [1, 3], zone: [[0, 0, 3]] }]), [['drag', 0, K(3, 3)], ['wiggle', 0], ['end']]],
+  hanger: () => [mk(6, [4, 4, _, _, _, 2, 2], [0, 3], [6, 1], [{ type: 'slide', skin: 'hanger', w: 1, path: [[2, 4], [4, 2]], init: 2 }]), [['drag', 0, 0], ['go', 2, 3], ['drag', 0, 2], ['end']]],
+  sock: () => [mk(5, [3, 3, _, _, _, 3, 3], [0, 2], [6, 2], [{ type: 'grow', skin: 'sock', dir: 1, at: [2, 3], n: 3, init: 0 }]), [['drag', 0, 2], ['end']]],
+  board: () => [mk(5, [3, 3, 3, 3, 4, _, 3, 3], [0, 2], [7, 2], [{ type: 'box', skin: 'board', sh: [[0, 0], [1, 0]], at: [1, 2], zone: [[1, 0, 5]] }]), [['drag', 0, K(4, 3)], ['end']]],
+  elastic: () => [mk(6, [5, 5, 5, _, _, 2, 2], [0, 4], [6, 1], [{ type: 'box', skin: 'elastic', sling: true, at: [1, 4], zone: [[0, 0, 2]] }]), [['drag', 0, K(2, 4)], ['end']]],
+  tire: () => [mk(5, [4, 4, 4, 4, 4, 2, 2], [0, 3], [6, 1], [{ type: 'box', skin: 'tire', roll: 1, at: [1, 3], zone: [[1, 0, 4]] }]), [['drag', 0, K(2, 3)], ['wait', .4], ['end']]],
+  chair: () => [mk(6, [5, 5, 5, 5, 5, 2, 2], [0, 4], [6, 1], [{ type: 'box', skin: 'chair', sh: [[0, 0], [1, 0], [1, -1]], at: [1, 4], zone: [[1, 0, 3]] }]), [['drag', 0, K(3, 4)], ['end']]],
+  crane: () => [mk(5, [3, 3, _, _, _, 3, 3], [0, 2], [6, 2], [{ type: 'arm', skin: 'crane', arm: 2, cw: 1, at: [2, 3], init: 3 }]), [['tap', 0], ['end']]],
+  press: () => [mk(5, [3, 3, _, _, _, _, _, 3, 3], [0, 2], [8, 2], [{ type: 'twin', skin: 'press', h: true, w: 1, ax: 2, bx: 6, top: 3, n: 2, init: 0 }]), [['drag', 0, 1, 0], ['end']]],
+  tomato: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [{ type: 'box', skin: 'tomato', frail: true, at: [1, 3], zone: [[0, 0, 3]] }]), [['drag', 0, K(3, 3)], ['end']]],
+  worm: () => [mk(6, [4, 4, 5, 2, 2, 2], [0, 3], [5, 1], [{ type: 'grow', skin: 'worm', dir: 0, at: [2, 4], n: 3, init: 0 }]), [['go', 2, 3], ['drag', 0, 2], ['end']]],
+  fly: () => [mk(6, [4, 4, _, _, _, 4, 4], [0, 3], [6, 3], [{ type: 'box', skin: 'fly', float: true, at: [2, 4], zone: [[2, 4, 4, 4]] }]), [['drag', 0, K(3, 4)], ['end']]],
+  pine: () => [mk(6, [5, 5, 5, 5, 2, 2], [0, 4], [5, 1], [{ type: 'box', skin: 'pine', sh: [[0, 0], [0, -1]], at: [1, 4], zone: [[1, 0, 3]] }, crate(2, 4, [1, 0, 3])]), [['drag', 0, K(3, 4)], ['end']]],
+  sticky: () => [mk(6, [4, 4, _, _, 3, 3, 3], [0, 3], [6, 2], [{ type: 'box', skin: 'sticky', float: true, stick: true, at: [2, 4], zone: [[1, 1, 4, 4]] }]), [['drag', 0, K(3, 4)], ['end']]],
+  swap: () => [mk(5, [4, 4, _, _, _, 4, 4], [1, 3], [6, 3], [{ type: 'box', skin: 'swap', swap: true, at: [5, 3], zone: [[0, 0, 6]] }]), [['tap', 0], ['end']]],
+  mutant: () => [mk(5, [3, 3, _, _, _, _, 3, 3], [0, 2], [7, 2], [{ type: 'cycle', skin: 'mutant', sets: [[[4, 1], [5, 1]], [[2, 3], [3, 3]], [[3, 3], [4, 3]]], init: 0 }]), [['tap', 0], ['go', 3, 2], ['tap', 0], ['end']]],
+  copy: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [1, 3], [6, 1], [{ type: 'box', skin: 'copy', tail: 1, at: [2, 3], zone: [[0, 0, 3]] }, { type: 'box', skin: 'copyb', kind: 'copy', fixed: true, at: [0, 3], zone: [[0, 0, 3]] }]), [['drag', 0, K(3, 3)], ['wait', .5], ['end']]],
+  hopper: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [{ type: 'box', skin: 'hopper', hop: 2, at: [1, 3], zone: [[0, 0, 3]] }]), [['drag', 0, K(3, 3)], ['end']]],
+  duo: () => [mk(5, [4, 4, 4, 4, 4, 2, 2], [0, 3], [6, 1], [{ type: 'box', skin: 'duo', mate: 1, at: [1, 3], zone: [[0, 0, 4]] }, { type: 'box', skin: 'duo', mate: 0, at: [3, 3], zone: [[0, 0, 4]] }]), [['drag', 0, K(2, 3)], ['end']]],
+  swing: () => [mk(5, [3, 3, _, _, _, _, 3, 3], [0, 2], [7, 2], [{ type: 'slide', skin: 'swing', w: 1, path: [[2, 3], [3, 4], [4, 4], [5, 3]], init: 3 }]), [['drag', 0, 0], ['go', 2, 2], ['drag', 0, 3], ['end']]],
+  puff: () => [mk(6, [5, 5, 5, 2, 2, 2], [0, 4], [5, 1], [{ type: 'box', skin: 'puff', puff: true, at: [1, 4], zone: [[0, 0, 2]] }]), [['drag', 0, K(2, 4)], ['go', 2, 3], ['tap', 0], ['end']]],
   boss: () => [mk(5, [4, 4, 4, 4, 2, 2, 2], [0, 3], [6, 1], [crate(2, 3, [0, 0, 3])]), [['goo', 0], ['clean', 0], ['drag', 0, K(3, 3)], ['end']]],
 };
 const HAND = p('M44 116Q30 96 14 78Q6 66 16 60Q26 58 38 72V20Q38 8 49 8Q60 8 60 20V52Q62 46 70 47Q79 48 79 58Q82 52 90 54Q98 56 98 66Q102 62 108 66Q114 70 112 80Q112 104 100 118Z', '#fff') + ln('M60 52V68M79 58V70M98 66V76', 4); let hand = null;

@@ -1,5 +1,5 @@
 // Cloaca, Cementerio y Planeta; objetos que se estrenan a partir del mundo 3; y los jefes. 100 unidades = 1 casilla
-import { INK, p, flat, ln, el, dot, shape, eye, mouth, face } from './toons.js'; import { PAL3, SPR3, NEW3, DOOR3, bits3, DECO3, BACK3, BOSS3 } from './art-nuevos.js';
+import { TUB4 } from './art-temas.js'; import { INK, p, flat, ln, el, dot, shape, eye, mouth, face } from './toons.js'; import { PAL3, SPR3, NEW3, DOOR3, bits3, DECO3, BACK3, BOSS3 } from './art-nuevos.js';
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647, rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 export { face };
 export const PAL2 = { ...PAL3,
@@ -31,7 +31,7 @@ export const SPR2 = { ...SPR3,
   },
 };
 // ---------- objetos que se estrenan desde el mundo 3 ----------
-const TUB = { bosque: ['#a5683f', '#7a4529'], chuches: ['#ff5fa2', '#c43378'], cloaca: ['#3cc46a', '#23904a'], cementerio: ['#8f7fe0', '#6350b8'], planeta: ['#ffb12e', '#d1800a'], volcan: ['#5fc22c', '#3d9414'], nevera: ['#ff6b6b', '#c94040'] };
+const TUB = { bosque: ['#a5683f', '#7a4529'], chuches: ['#ff5fa2', '#c43378'], cloaca: ['#3cc46a', '#23904a'], cementerio: ['#8f7fe0', '#6350b8'], planeta: ['#ffb12e', '#d1800a'], volcan: ['#5fc22c', '#3d9414'], nevera: ['#ff6b6b', '#c94040'], ...TUB4 };
 export const NEW = { ...NEW3,
   pipe: (th, s) => { const [a, b] = TUB[th]; return shape('M14 34H86V100H14Z', a, flat('M0 0H28V110H0Z', '#fff', 'opacity=".3"') + flat('M70 0H90V110H70Z', b)) + shape('M2 6H98V38H2Z', a, flat('M0 0H22V50H0Z', '#fff', 'opacity=".35"') + flat('M82 0H100V50H82Z', b)) + dot(50, 8, 38, 6, INK) + face(50, 62, { r: 12, d: 15, shut: s, lid: b, a: .9, b: .7 }) + mouth(50, 82, 9, .2, [], false); },
   twin: (w, th, s) => { const W = w * 100; return p(`M0 4H${W}V22H0Z`, '#ffd23c') + p(`M14 22H${W - 14}Q${W - 20} 62 ${W - 60} 62H60Q20 62 14 22Z`, TUB[th][0]) + face(W / 2, 40, { r: 11, d: 15, shut: s, lid: TUB[th][1], a: .8, b: .6 }) + ln(`M12 13H${W * .4}`, 4, '#fff3b8'); },

@@ -1,12 +1,13 @@
 // Volcán Picante y Nevera Olvidada, y los cuatro objetos que se estrenan en ellos. 100 unidades = 1 casilla
+import { PAL4, SPR4, ROCK4, DOOR4, bits4, DECO4, BACK4, BOSS4, HOUSE4, ROAD4, PROPS4, FLOAT4 } from './art-temas.js';
 import { INK, p, flat, ln, el, dot, shape, mouth, face } from './toons.js';
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647, rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const flame = (x, y, s = 1, a = '#ff8a1f', b = '#ffe15a') => `<g transform="translate(${x} ${y}) scale(${s})">${p('M0 0Q-30 -4 -24 -34Q-14 -28 -12 -40Q-10 -62 8 -74Q6 -54 18 -46Q34 -30 22 -8Q14 0 0 0Z', a)}${flat('M0 -4Q-14 -8 -8 -26Q0 -22 2 -40Q16 -24 12 -10Q8 -4 0 -4Z', b)}</g>`;
-export const PAL3 = {
+export const PAL3 = { ...PAL4,
   volcan: { dirt: '#5d4a63', dark: '#43344a', bit: '#7d6684', cap: '#f5402c', capD: '#b8200f', capL: '#ffb27a', liq: ['#ff8a1f', '#dd4a0c', '#ffe15a'], sky: ['#5b1d46', '#ff9d52'], rail: '#43344a' },
   nevera: { dirt: '#9fcdea', dark: '#74a9d0', bit: '#cfe9f8', cap: '#ffffff', capD: '#bfdcee', capL: '#e3f4ff', liq: ['#cfe88a', '#94b84a', '#f8ffdc'], sky: ['#3f78bd', '#d9f3ff'], rail: '#5d8fb8' },
 };
-export const SPR3 = {
+export const SPR3 = { ...SPR4,
   volcan: {
     plat: (w, s) => { const W = w * 100; return p(`M8 2H${W - 8}Q${W + 4} 8 ${W - 4} 20L${W / 2 + 14} 66Q${W / 2} 76 ${W / 2 - 14} 66L4 20Q-4 8 8 2Z`, '#ffc23c') + flat(`M8 22L${W / 2 - 12} 64Q${W / 2} 73 ${W / 2 + 12} 64L${W / 2 + 26} 50Q${W / 2} 44 8 22Z`, '#e59a1c') + p(`M2 0H${W - 2}Q${W + 4} 14 ${W - 14} 18Q${W - 18} 32 ${W - 28} 20Q${W * .6} 16 ${W * .56} 28Q${W * .5} 36 ${W * .45} 20Q30 16 26 30Q18 34 16 18Q-4 14 2 0Z`, '#ff5a3c') + rep(w * 3, i => dot(18 + i * 32, 8 + i % 2 * 3, 4, 3, i % 2 ? '#5fb31c' : '#ffe15a')) + face(W / 2, 44, { r: 9, d: 12, shut: s, lid: '#c97f12', a: .7, b: .5 }); },
     crate: s => shape('M6 8H94V92Q50 104 6 92Z', '#c9d3dc', flat('M0 20H100V80H0Z', '#f5402c') + flat('M0 0H20V104H0Z', INK, 'opacity=".15"') + flat('M80 0H90V104H80Z', '#fff', 'opacity=".35"') + flat('M0 74H100V82H0Z', '#ffc23c')) + el(50, 8, 44, 8, '#e6edf2') + ln('M8 21Q50 30 92 21M8 80Q50 90 92 80', 3) + face(50, 46, { r: 14, d: 18, shut: s, lid: '#b8200f', a: .6, b: .5, grr: 1 }) + ln('M36 69Q50 62 64 69', 5),
@@ -24,6 +25,7 @@ export const SPR3 = {
 };
 // ---------- objetos nuevos ----------
 const ROCK = { bosque: ['#a08a94', '#7a6470'], chuches: ['#a5623a', '#7a4022'], cloaca: ['#8a99a8', '#667485'], cementerio: ['#8580a8', '#5f5a86'], planeta: ['#7f8fd8', '#5565b0'], volcan: ['#8d7394', '#64506c'], nevera: ['#7fb8dc', '#5590bb'] };
+Object.assign(ROCK, ROCK4);
 export const NEW3 = {
   cloud: s => p('M20 78Q-6 78 0 54Q4 36 22 38Q22 10 48 10Q66 8 74 26Q98 22 100 50Q104 78 78 78Z', '#ffffff') + flat('M20 74Q0 74 4 56Q22 68 50 66Q80 68 96 50Q100 74 78 74Z', '#d5dcf2') + dot(40, 22, 12, 5, '#fff') + face(50, 48, { r: 11, d: 15, shut: s, lid: '#d5dcf2', a: .6, b: .7 }) + mouth(50, 62, 7, .05, [], false) + ln('M24 90Q30 84 26 98M50 88Q56 94 50 102M76 90Q82 84 78 98', 4, '#d5dcf2'),
   bomb: s => p('M50 14Q92 10 94 52Q94 98 50 98Q6 98 6 52Q8 10 50 14Z', '#f5402c') + flat('M12 52Q14 24 34 18Q20 50 34 92Q12 82 12 52Z', INK, 'opacity=".16"') + dot(74, 32, 10, 7, '#ff9d8a') + p('M30 18Q34 4 50 6Q66 4 70 18Q60 28 50 20Q40 28 30 18Z', '#5fb31c') + ln('M50 8Q48 -8 64 -10', 9) + ln('M50 8Q48 -8 64 -10', 4, '#f3cf94') + p('M66 -20L70 -13L78 -14L73 -7L78 0L70 -1L66 6L63 -2L55 -2L60 -8L56 -15L64 -13Z', '#ffe15a') + face(50, 52, { r: 14, d: 18, shut: s, lid: '#b8200f', a: .7, b: .55, grr: 1 }) + mouth(50, 72, 16, .16, [[.3, 'u', 8, 8], [.7, 'u', 8, 8]], false),
@@ -31,20 +33,20 @@ export const NEW3 = {
   ice: () => p('M2 -8H98Q103 -8 103 -2V26Q100 40 88 34Q80 30 74 42Q66 54 58 38Q50 28 42 38Q32 50 24 36Q16 28 8 34Q-3 38 -3 24V-2Q-3 -8 2 -8Z', '#6fdcff') + flat('M0 -5H100V8H0Z', '#d9f8ff') + ln('M16 16L30 30M26 14L36 24M62 16L76 30', 4, '#ffffff'),
   cube: s => shape('M14 4H86Q97 4 97 15V85Q97 96 86 96H14Q3 96 3 85V15Q3 4 14 4Z', '#8fe6ff', flat('M0 0H100V22H0Z', '#d4f7ff') + flat('M0 0H20V100H0Z', '#3fb4de', 'opacity=".5"') + flat('M60 26L88 54M72 24L90 42', 'none', 'stroke="#fff" stroke-width="7" stroke-linecap="round"') + dot(24, 82, 6, 6, '#d4f7ff') + dot(76, 84, 4, 4, '#d4f7ff')) + p('M-2 92Q6 84 14 92Q24 84 34 92Q44 84 54 92Q64 84 74 92Q84 84 94 92Q104 88 102 102H-2Z', '#ff9fd6') + face(50, 48, { r: 14, d: 18, shut: s, lid: '#3fb4de', a: .85, b: .7 }) + ln('M42 70Q50 64 58 70', 5),
 };
-export const DOOR3 = { // tejado de la puerta
+export const DOOR3 = { ...DOOR4, // tejado de la puerta
   volcan: () => flame(12, 24, .62) + flame(88, 24, .62) + flame(50, -2, .8) + p('M-6 30Q50 -40 106 30L92 36Q50 -14 8 36Z', '#b8200f'),
   nevera: () => p('M-6 30Q50 -44 106 30Q104 44 96 36Q92 56 84 34Q50 -16 16 34Q12 54 6 36Q-4 44 -6 30Z', '#ffffff') + ln('M50 -40V-14M39 -34L61 -20M61 -34L39 -20', 9) + ln('M50 -40V-14M39 -34L61 -20M61 -34L39 -20', 4, '#8fe6ff'),
 };
-export const bits3 = {
+export const bits3 = { ...bits4,
   volcan: (x, y, r, c) => rep(2, () => dot(x + r() * 90, y + 30 + r() * 60, 8 + r() * 12, 7, r() < .5 ? c.dark : c.bit)) + (r() < .22 ? flat(`M${x + 20} ${y + 40}L${x + 44} ${y + 54}L${x + 36} ${y + 72}L${x + 74} ${y + 90}`, 'none', 'stroke="#ff8a1f" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"') + flat(`M${x + 24} ${y + 43}L${x + 44} ${y + 55}L${x + 37} ${y + 72}`, 'none', 'stroke="#ffe15a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"') : r() < .14 ? p(`M${x + 24} ${y + 78}Q${x + 40} ${y + 40} ${x + 72} ${y + 46}Q${x + 78} ${y + 72} ${x + 24} ${y + 78}Z`, '#f5402c') : ''),
   nevera: (x, y, r, c) => (r() < .6 ? flat(`M${x + 12 + r() * 40} ${y + 34 + r() * 20}l${18 + r() * 16} 22`, 'none', 'stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"') : '') + (r() < .45 ? dot(x + 20 + r() * 60, y + 40 + r() * 46, 6 + r() * 9, 6 + r() * 9, c.bit) : '') + (r() < .16 ? `<g transform="translate(${x + 50} ${y + 62}) rotate(${r() * 50 - 25})">${flat('M-30 0Q-8 -22 18 0Q-8 22 -30 0ZM14 0L34 -14V14Z', '#6f9fc6')}${dot(-16, -3, 3, 4, '#fff')}</g>` : r() < .14 ? dot(x + 46, y + 60, 15, 15, '#7ec24a') + dot(x + 41, y + 55, 5, 4, '#c5f58a') : '') + (r() < .2 ? dot(x + 50, y + 70, 20, 11, '#a9d65a', 'opacity=".55"') : ''),
 };
-export const DECO3 = {
+export const DECO3 = { ...DECO4,
   volcan: [flame(0, 4, .6), p('M-24 4L-14 -26H12L22 4Z', '#7d6684') + dot(-1, -26, 13, 4, '#ffe15a') + ln('M-6 -36Q-12 -46 -4 -54M8 -34Q14 -44 8 -52', 4, '#d9c6de'), ln('M0 4Q-3 -16 4 -26', 9) + ln('M0 4Q-3 -16 4 -26', 4, '#5fb31c') + p('M4 -26Q26 -28 22 0Q14 -2 10 -12Q6 -18 4 -26Z', '#f5402c')],
   nevera: [p('M-14 4V-26H14V4Z', '#ffd9ea') + p('M-17 -24H17V-34H-17Z', '#ff6b6b') + dot(-2, -10, 6, 6, '#a9d65a'), p('M-24 4L-14 -34L-4 4ZM-6 4L6 -48L18 4Z', '#8fe6ff') + flat('M6 -42L14 2H4Z', '#3fb4de', 'opacity=".5"'), el(0, -12, 16, 16, '#7ec24a') + face(0, -13, { r: 6, d: 7, a: 1, b: .9 })],
 };
 const grad = (a, b, t = .8) => `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="${t}" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#s)"/>`;
-export const BACK3 = {
+export const BACK3 = { ...BACK4,
   volcan: [() => { const r = rnd(17); let g = grad('#4d1a4a', '#ff9a55', .85) + dot(820, 300, 190, 190, '#ffb765', 'opacity=".55"') + rep(26, () => { const s = 2 + r() * 5; return dot(r() * 1600, r() * 620, s, s, '#ffd76a', 'opacity=".75"'); });
       for (const [x, h, w, c] of [[300, 560, 420, '#8a2f55'], [1260, 620, 460, '#7d2950'], [800, 430, 380, '#a53d58']]) g += flat(`M${x - w} 1000Q${x - w * .3} ${1000 - h * .55} ${x - 90} ${1000 - h}H${x + 90}Q${x + w * .3} ${1000 - h * .55} ${x + w} 1000Z`, c) + flat(`M${x - 92} ${1000 - h}H${x + 92}Q${x + 84} ${1060 - h} ${x + 56} ${1050 - h}Q${x + 50} ${1180 - h} ${x + 30} ${1090 - h}Q${x + 10} ${1050 - h} ${x - 6} ${1130 - h}Q${x - 24} ${1210 - h} ${x - 38} ${1070 - h}Q${x - 78} ${1070 - h} ${x - 92} ${1000 - h}Z`, '#ffb13c') + [[-20, -60, 60], [40, -110, 76], [-30, -170, 90]].map(q => dot(x + q[0], 1000 - h + q[1], q[2], q[2] * .6, '#e58a86', 'opacity=".6"')).join(''); return g; },
     () => { let g = ''; const c = '#5a1f42', d = '#742c50'; for (const [x, w, h] of [[80, 120, 600], [500, 80, 380], [1090, 100, 460], [1530, 130, 640]]) g += flat(`M${x - w} 1000L${x - w * .55} ${1000 - h * .5}L${x - w * .3} ${1000 - h * .8}L${x} ${1000 - h}L${x + w * .34} ${1000 - h * .74}L${x + w * .6} ${1000 - h * .42}L${x + w} 1000Z`, c) + flat(`M${x} ${1000 - h}L${x + w * .34} ${1000 - h * .74}L${x + w * .1} ${1000 - h * .5}Z`, d) + dot(x - 16, 1000 - h * .52, 13, 16, '#ffd76a') + dot(x + 20, 1000 - h * .52, 13, 16, '#ffd76a') + dot(x - 13, 1003 - h * .52, 5, 8, '#3a1030') + dot(x + 23, 1003 - h * .52, 5, 8, '#3a1030'); for (const [x, l, w] of [[260, 190, 60], [420, 110, 40], [760, 150, 54], [1000, 90, 36], [1290, 210, 64]]) g += flat(`M${x - w} -10H${x + w}Q${x + w * .3} ${l * .5} ${x} ${l}Q${x - w * .3} ${l * .5} ${x - w} -10Z`, c) + dot(x, l + 14, 9, 14, '#ff9a3c'); return g; }],
@@ -53,17 +55,17 @@ export const BACK3 = {
     () => { let g = ''; const c = '#4f8fc4', d = '#6ba6d6'; const bottle = (x, h, w) => flat(`M${x - w} 1000V${1000 - h * .62}Q${x - w} ${1000 - h * .76} ${x - w * .36} ${1000 - h * .84}V${1000 - h}H${x + w * .36}V${1000 - h * .84}Q${x + w} ${1000 - h * .76} ${x + w} ${1000 - h * .62}V1000Z`, c) + flat(`M${x - w} ${1000 - h * .5}H${x + w}V${1000 - h * .24}H${x - w}Z`, d); g += bottle(120, 620, 92) + bottle(1490, 680, 100) + bottle(1050, 430, 74); g += flat('M400 1000V700Q400 660 440 660H640Q680 660 680 700V1000Z', c) + flat('M384 640H696V676H384Z', d); for (const [x, y] of [[120, 560], [540, 780], [1050, 740], [1490, 540]]) g += dot(x - 20, y, 16, 20, '#f4fcff') + dot(x + 22, y, 16, 20, '#f4fcff') + dot(x - 16, y + 3, 6, 9, '#234f78') + dot(x + 26, y + 3, 6, 9, '#234f78'); for (let i = 0; i < 14; i++) { const x = i * 122 + (i % 3) * 18, h = 60 + (i * 53 % 90); g += flat(`M${x - 24} -10H${x + 24}L${x} ${h}Z`, '#dff4ff'); } return g; }],
 };
 const crown = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${p('M-40 0L-46 -40L-20 -20L0 -48L20 -20L46 -40L40 0Z', '#ffd23c')}${el(0, -10, 6, 6, '#ff3f5f')}</g>`;
-export const BOSS3 = {
+export const BOSS3 = { ...BOSS4,
   volcan: a => flame(64, 66, 1) + flame(176, 66, 1) + p('M46 74Q120 30 194 74Q222 130 190 176Q160 226 92 232Q76 230 82 218Q104 210 96 196Q40 180 34 128Q34 92 46 74Z', '#f5402c') + flat('M50 80Q38 98 40 128Q46 172 98 192Q66 150 72 74Q58 74 50 80Z', '#b8200f') + dot(168, 82, 18, 9, '#ffb3a0') + p('M52 74Q78 44 120 46Q162 44 188 74Q164 86 150 72Q134 88 120 72Q106 88 90 72Q76 86 52 74Z', '#5fb31c') + crown(120, 48, .95) + face(120, 112, { r: 25, d: 33, lid: '#b8200f', a: .65, b: .55, grr: 1, look: a ? [0, .7] : [.2, .1] }) + mouth(120, 162, 34, a ? .75 : .3, [[.25, 'u', 12, 14], [.7, 'u', 12, 12]], true) + p('M120 148Q92 136 66 150Q50 158 44 144Q50 176 82 170Q106 166 120 156Q134 166 158 170Q190 176 196 144Q190 158 174 150Q148 136 120 148Z', '#3a1030'),
   nevera: a => p('M22 214L28 104Q120 30 216 92L222 214Q120 232 22 214Z', '#ffd24a') + p('M28 104Q120 30 216 92L214 122Q120 92 28 130Z', '#fff0a8') + dot(56, 190, 17, 13, '#d99a1c') + dot(188, 200, 13, 10, '#d99a1c') + dot(196, 146, 10, 8, '#d99a1c') + dot(44, 146, 8, 7, '#d99a1c') + p('M150 58Q186 50 214 92Q216 116 200 108Q196 126 182 112Q172 124 164 106Q140 92 150 58Z', '#7ec24a') + dot(178, 80, 8, 6, '#c5f58a') + dot(196, 94, 5, 4, '#c5f58a') + p('M22 214L24 172Q44 176 46 194Q62 196 60 218Z', '#7ec24a') + crown(104, 64, .95) + face(118, 142, { r: 25, d: 33, lid: '#d99a1c', a: .6, b: .75, grr: 1, look: a ? [0, .7] : [.2, .1] }) + mouth(118, 182, 34, a ? .65 : .28, [[.2, 'u', 12, 12], [.55, 'u', 10, 16], [.82, 'u', 11, 10]], true) + ln('M226 60q12 -10 6 -24M12 74q-12 -10 -4 -26', 6, '#a9d65a'),
 };
 // ---------- mapa ----------
-export const HOUSE3 = { volcan: ['#7d6684', '#ff8a1f'], nevera: ['#eef5fa', '#5aa9f0'] }, ROAD3 = { volcan: ['#ffd98a', '#c9651c'], nevera: ['#ffffff', '#5aa9f0'] };
-export const PROPS3 = {
+export const HOUSE3 = { ...HOUSE4, volcan: ['#7d6684', '#ff8a1f'], nevera: ['#eef5fa', '#5aa9f0'] }, ROAD3 = { ...ROAD4, volcan: ['#ffd98a', '#c9651c'], nevera: ['#ffffff', '#5aa9f0'] };
+export const PROPS3 = { ...PROPS4,
   volcan: [flame(0, 0, .95), p('M-50 0Q-26 -30 -20 -62H20Q26 -30 50 0Z', '#7d6684') + p('M-22 -62H22Q22 -44 12 -48Q8 -26 0 -42Q-8 -30 -12 -48Q-22 -46 -22 -62Z', '#ffb13c') + dot(-6, -84, 15, 10, '#ffe6d9') + dot(10, -98, 19, 12, '#ffe6d9'), ln('M0 0Q-4 -34 6 -58', 14) + ln('M0 0Q-4 -34 6 -58', 6, '#5fb31c') + p('M6 -58Q44 -60 40 -12Q24 -14 18 -30Q10 -42 6 -58Z', '#ffc23c') + p('M2 -52Q-34 -54 -34 -14Q-20 -16 -12 -30Q-4 -38 2 -52Z', '#5fc22c'), p('M-30 0L-22 -30L-4 -40L18 -32L30 0Z', '#5d4a63') + dot(-2, -26, 11, 5, '#7d6684')],
   nevera: [p('M-28 0L-16 -64L-2 0ZM-6 0L10 -90L28 0Z', '#8fe6ff') + flat('M10 -80L22 -4H6Z', '#3fb4de', 'opacity=".5"'), p('M-24 0V-46H24V0Z', '#ffd9ea') + p('M-29 -42H29V-60H-29Z', '#ff6b6b') + dot(-4, -20, 10, 9, '#a9d65a'), p('M-26 0V-50L0 -72L26 -50V0Z', '#ffffff') + flat('M-23 -3V-22Q0 -34 23 -22V-3Z', '#5aa9f0') + dot(8, -42, 6, 5, '#a9d65a'), p('M-30 0Q-34 -40 0 -42Q34 -40 30 0Z', '#7ec24a') + face(0, -20, { r: 9, d: 11, a: 1, b: .9 })],
 };
-export const FLOAT3 = {
+export const FLOAT3 = { ...FLOAT4,
   volcan: p('M12 66Q14 34 60 32Q106 34 108 66Q106 84 60 84Q14 84 12 66Z', '#5d4a63') + dot(60, 52, 36, 14, '#ff8a1f') + dot(60, 52, 22, 8, '#ffe15a') + flat('M44 26q-8 -10 0 -18M66 24q-8 -10 0 -20M84 28q-6 -8 2 -14', 'none', 'stroke="#ffd9c0" stroke-width="7" stroke-linecap="round"'),
   nevera: p('M20 26L88 16Q98 16 100 26L104 78Q104 88 94 90L30 96Q20 96 18 86L12 36Q12 28 20 26Z', '#8fe6ff') + flat('M20 34L94 24L95 38L22 48Z', '#e4faff') + flat('M66 56L84 74', 'none', 'stroke="#fff" stroke-width="8" stroke-linecap="round"'),
 };

@@ -1,4 +1,4 @@
-// Comprueba los 360 puzzles: solución, ideal correcto, orden en que se estrenan los objetos y que no haya repetidos. Uso: npm test [mundo 1-7]
+// Comprueba los 760 puzzles: solución, ideal correcto, orden en que se estrenan los objetos y que no haya repetidos. Uso: npm test [mundo 1-12]
 import { LEVELS, PACES, INTRO, kinds, news } from '../src/levels.js'; import { compile, solve, initial, solids, boxSpots, X } from '../src/logic.js';
 let bad = 0, n = 0; const seen = new Map(), no = (...a) => { bad++; console.log('MAL', ...a); }, only = +process.argv[2]; const T = [];
 for (const l of LEVELS) for (const v of PACES) { if (only && l.wi !== only - 1) continue; const d = l[v]; if (!d) { no(l.id, v, 'falta'); continue; } const L = compile(d), s = initial(L), r = solve(L), t = l.id + ' ' + v; n++; if (new Set(d.map.map(q => q.length)).size > 1) no(t, 'mapa desigual'); if (r.par !== d.par) no(t, 'ideal', r.par ?? r.fail, 'guardado', d.par); for (const k of [L.start, L.goal]) if (!solids(L, s).has(k + 100)) no(t, 'sin suelo', X(k));

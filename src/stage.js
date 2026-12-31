@@ -1,5 +1,5 @@
 // Lienzo 2D: convierte los dibujos vectoriales en imágenes nítidas y compone la escena
-import { CLIPS, frame, VB, wrap, INK } from './toons.js'; import { BACK, PAL, SPR, terrain, EXT } from './art.js'; import { BOSS, GOO } from './art-mundos.js';
+import { CLIPS, frame, VB, wrap, INK } from './toons.js'; import { BACK, PAL, SPR, terrain, EXT } from './art.js'; import { BOSS, GOO } from './art-mundos.js'; import { NEW4 } from './art-temas.js';
 export const canvas = document.getElementById('c'); export let g = canvas.getContext('2d', { alpha: false });
 export const V = { w: 0, h: 0, d: 1, s: 60, ox: 0, oy: 0 }; // s: píxeles por casilla
 export function withView(ctx, view, f) { const a = g, b = { ...V }; g = ctx; Object.assign(V, view); try { return f(); } finally { g = a; Object.assign(V, b); } } // f debe usar V y g solo de forma síncrona
@@ -16,8 +16,13 @@ export class Actor {
 }
 let bg = {};
 export async function sprites(L, th, boss, night = 0) { // todos los dibujos del nivel, a la resolución de la pantalla
-  const k = V.s * V.d, out = {}, jobs = [], sv = (n, body, x, y, w, h, z = 1) => jobs.push(raster(wrap(body, [x, y, w, h], w * k * z / 100, h * k * z / 100), w * k * z / 100, h * k * z / 100).then(c => { out[n] = { c, x: x / 100, y: y / 100, w: w / 100, h: h / 100 }; }));
-  for (const [i, o] of L.objects.entries()) for (const s of [0, 1]) { if (o.type === 'rot') { const n = o.arm * 2 + 1; if (!s) sv('o' + i + '0', SPR.bar(n, th), -10, -10, n * 100 + 20, 120); } else if (o.type === 'ghost') { sv('gh' + s, SPR.ghost(0, s), -10, -10, 120, 110); } else sv('o' + i + s, SPR[o.skin](o.w, th, s), -10, -20, o.w * 100 + 20, 130); }
+  const BOX = { board: [-10, -20, 220, 130], chair: [-10, -112, 220, 222], pine: [-10, -112, 120, 222], hanger: [-14, -20, 128, 124], swing: [-14, -14, 128, 100], press: [-14, -14, 130, 100] }, k = V.s * V.d, out = {}, jobs = [], sv = (n, body, x, y, w, h, z = 1) => jobs.push(raster(wrap(body, [x, y, w, h], w * k * z / 100, h * k * z / 100), w * k * z / 100, h * k * z / 100).then(c => { out[n] = { c, x: x / 100, y: y / 100, w: w / 100, h: h / 100 }; }));
+  const own = (i, o, s) => { // objetos a partir del mundo 8: cada uno trae su tamaño
+    const N = NEW4, one = !s; if (o.type === 'arm') { if (one) sv('o' + i, N.crane(o.arm), 0, 0, o.arm * 100 + 110, 100); sv('e' + i + s, N.craneEye(s), 20, 20, 60, 60); return; } if (o.type === 'cycle') { o.sets.forEach((_, c) => sv('mu' + c + s, N.mutant(c, s), -12, -12, 124, 110)); return; }
+    if (o.type === 'grow') { const w = o.skin === 'worm'; sv('o' + i + s, w ? N.worm(s) : N.sockTip(s), -12, -8, 124, 114); if (one) { sv('m' + i, w ? N.wormMid() : N.sockMid(), -8, -8, 116, 116); if (!w) sv('k' + i, N.sockCuff(), -14, -10, 56, 100); } return; }
+    const [x, y, w, h] = BOX[o.skin] || [-32, -20, 164, 132], flip = o.skin === 'chair' && o.sh.some(q => !q[0] && q[1]), f = q => flip ? `<g transform="translate(200) scale(-1 1)">${q}</g>` : q; sv('o' + i + s, f(N[o.skin](s)), x, y, w, h); if (o.puff) sv('big' + i + s, N.puffBig(s), -20, -116, 140, 226);
+  };
+  for (const [i, o] of L.objects.entries()) for (const s of [0, 1]) { if (NEW4[o.skin] || o.type === 'grow' || o.type === 'arm' || o.type === 'cycle') own(i, o, s); else if (o.type === 'rot') { const n = o.arm * 2 + 1; if (!s) sv('o' + i + '0', SPR.bar(n, th), -10, -10, n * 100 + 20, 120); } else if (o.type === 'ghost') { sv('gh' + s, SPR.ghost(0, s), -10, -10, 120, 110); } else sv('o' + i + s, SPR[o.skin](o.w, th, s), -10, -20, o.w * 100 + 20, 130); }
   L.gates.forEach((q, i) => [0, 1].forEach(s => sv('g' + i + s, SPR.gate(q.length, th, s), -10, -10, 120, q.length * 100 + 14))); L.locks.forEach((q, i) => [0, 1].forEach(s => sv('l' + i + s, SPR.lock(q.length, s), -10, -10, 120, q.length * 100 + 30))); L.rocks.forEach((q, i) => [0, 1].forEach(s => sv('r' + i + s, SPR.rock(q.length, th, s), -10, -10, 124, q.length * 100 + 20))); if (L.ice.size) sv('ice', SPR.ice(), -6, -14, 112, 76); if (L.key) sv('key', SPR.key(), 0, -6, 100, 110); if (boss) { sv('goo', GOO(PAL[th].liq), -20, -20, 140, 130); sv('boss0', BOSS[th](0), -10, -20, 270, 260); sv('boss1', BOSS[th](1), -10, -20, 270, 260); }
   sv('plate', SPR.plate(th), 0, 56, 100, 50); sv('crumble', SPR.crumble(th), -6, -6, 112, 80); sv('door0', SPR.door(0, th), -24, -60, 148, 166, 1.32); sv('door1', SPR.door(1, th), -24, -60, 148, 166, 1.32);
   const ex = Math.min(EXT, Math.ceil(V.ox / V.s) + 1); sv('land', terrain(L, th), -ex * 100, -100, (L.W + ex * 2) * 100, 1300);

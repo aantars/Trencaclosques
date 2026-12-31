@@ -41,15 +41,15 @@ async function manual() {
   is('volver atrás no borra niveles jugados', ['w1-1', 'w1-2', 'w1-3'].every(k => q.best[k]?.score === 1500) && !q.best['w1-4'] && q.at === 1, JSON.stringify([q.at, q.seen]));
 }
 
-async function worlds() { // mundos de 20 niveles, y quien ya había terminado los 50 primeros
-  const p = await open([{ ...player('t', 'Leo', 50), seen: 50, at: 49 }]);
-  await p.waitForFunction(() => { const o = window.__pasito.over; return o.hero && !o.busy && o.seen === 51; }, null, { timeout: 20000 }); await p.waitForTimeout(900); await snap(p, 'mundo6');
-  is('quien terminó los 50 niveles ve abierto el mundo 6', /6-1/.test(await p.innerText('#node')), await p.innerText('#node'));
+async function worlds() { // mundos de 20 niveles, y quien ya había terminado los 90 primeros
+  const p = await open([{ ...player('t', 'Leo', 90), seen: 90, at: 89 }]);
+  await p.waitForFunction(() => { const o = window.__pasito.over; return o.hero && !o.busy && o.seen === 91; }, null, { timeout: 20000 }); await p.waitForTimeout(900); await snap(p, 'mundo8');
+  is('quien terminó los 90 niveles ve abierto el mundo 8', /8-1/.test(await p.innerText('#node')), await p.innerText('#node'));
   await p.click('#me'); await p.click('[data-e]'); is('hay cuatro dificultades', (await p.$$('.pace')).length === 4); await p.click('[data-p="extremo"]'); await p.waitForTimeout(300); await snap(p, 'extremo');
-  await p.click('#beg'); is('hay siete mundos', (await p.$$('[data-w]')).length === 7); await p.click('[data-w="6"]'); is('el mundo 7 tiene 20 niveles', (await p.$$('[data-n]')).length === 20); await p.click('[data-n="19"]'); await snap(p, 'elegir7');
-  is('al pasar a un mundo corto se queda dentro', await (async () => { await p.click('[data-w="0"]'); const a = await p.innerText('.pk'); await p.click('[data-w="6"]'); await p.click('[data-n="19"]'); return /1-10/.test(a); })());
-  await p.click('.pick #yes'); await p.click('#ok'); await idle(p); await p.waitForTimeout(900); await snap(p, 'castillo7'); const q = (await data(p)).profiles[0]; is('empieza en 7-20 en Extremo', q.at === 89 && q.pace === 'extremo' && Object.keys(q.best).length === 89);
-  await p.click('#node'); await p.waitForFunction(() => window.__pasito.game?.live, null, { timeout: 30000 }); await p.evaluate(() => { const g = window.__pasito.game; g.boss && (g.boss.off = true); g.win(); }); await p.waitForFunction(() => document.body.dataset.screen === 'win', null, { timeout: 20000 }); await p.waitForTimeout(900); await snap(p, 'final'); is('mensaje final', /7 mundos/.test(await p.innerText('body')));
+  await p.click('#beg'); is('hay doce mundos', (await p.$$('[data-w]')).length === 12); await p.click('[data-w="11"]'); is('el mundo 12 tiene 20 niveles', (await p.$$('[data-n]')).length === 20); await p.click('[data-n="19"]'); await snap(p, 'elegir12');
+  is('al pasar a un mundo corto se queda dentro', await (async () => { await p.click('[data-w="0"]'); const a = await p.innerText('.pk'); await p.click('[data-w="11"]'); await p.click('[data-n="19"]'); return /1-10/.test(a); })());
+  await p.click('.pick #yes'); await p.click('#ok'); await idle(p); await p.waitForTimeout(900); await snap(p, 'castillo12'); const q = (await data(p)).profiles[0]; is('empieza en 12-20 en Extremo', q.at === 189 && q.pace === 'extremo' && Object.keys(q.best).length === 189);
+  await p.click('#node'); await p.waitForFunction(() => window.__pasito.game?.live, null, { timeout: 30000 }); await p.evaluate(() => { const g = window.__pasito.game; g.boss && (g.boss.off = true); g.win(); }); await p.waitForFunction(() => document.body.dataset.screen === 'win', null, { timeout: 20000 }); await p.waitForTimeout(900); await snap(p, 'final'); is('mensaje final', /12 mundos/.test(await p.innerText('body')));
 }
 
 async function fresh() {
