@@ -7,7 +7,18 @@
 <meta name="apple-mobile-web-app-title" content="Pasito"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5ec8c0">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-180.png"><link rel="icon" href="./icons/icon-192.png">
-</head><body>
+<script>
+// Rescate: si el juego no arranca, descarga una copia limpia. Nunca toca los avances guardados.
+(function () {
+  var K = 'pasito.rescate', done = false, up = function () { return document.body && document.body.dataset.screen; };
+  function msg() { var b = document.getElementById('boot'); if (b) { b.innerHTML = '<b>Pasito</b><span>No se ha podido abrir. Tus avances siguen guardados.</span><button id="retry">Reintentar</button>'; document.getElementById('retry').onclick = function () { sessionStorage.removeItem(K); location.reload(); }; } }
+  function rescue() {
+    if (done || up()) return; done = true; var n = +(sessionStorage.getItem(K) || 0); if (n > 1) return msg(); sessionStorage.setItem(K, n + 1);
+    fetch('./manifest.webmanifest?r=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : []; }).then(function (l) { return Promise.all(l.filter(function (r) { return r.scope === new URL('./', location.href).href; }).map(function (r) { return r.unregister(); })); }).then(function () { return window.caches ? caches.keys() : []; }).then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf('pasito-') === 0; }).map(function (n) { return caches.delete(n); })); }).then(function () { location.reload(); }).catch(msg);
+  }
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') setTimeout(rescue, 50); }, true); setTimeout(function () { if (up()) sessionStorage.removeItem(K); else rescue(); }, 20000);
+})();
+</script></head><body>
 <canvas id="c" aria-label="Escenario del juego"></canvas><div id="hero" aria-hidden="true"></div><div id="ui"></div>
 <div id="iris" aria-hidden="true"></div><div id="boot"><b>Pasito</b><div class="bar"><i></i></div><span>Despertando a los bichos</span></div>
 <script type="module" src="/src/main.js"></script></body></html>

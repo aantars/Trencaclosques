@@ -94,5 +94,11 @@ function loop(t) {
 }
 async function boot() { measure(); try { await document.fonts?.ready; } catch { /* */ } over.measure(); over.look(true); requestAnimationFrame(loop); store.current ? map() : home(); $('#boot').classList.add('out'); setTimeout(() => $('#boot')?.remove(), 700); }
 window.__pasito = { get game() { return game; }, over, play, setPace: v => store.update(store.current.id, { pace: v }) };
-if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { offline = true; const e = $('.offline'); if (e) { e.textContent = 'Listo para jugar sin internet'; e.classList.add('ok'); } }).catch(() => { });
+// Actualizaciones: la versión nueva se descarga en segundo plano y solo entra al abrir el juego o al volver a él estando en un menú
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
+  const sw = navigator.serviceWorker; let reg = null, asked = false; const calm = () => ['home', 'map'].includes(screen_) && !entering && !(over.busy && screen_ === 'map'), apply = () => { if (reg?.waiting && calm() && !asked) { asked = true; reg.waiting.postMessage('activar'); } };
+  sw.addEventListener('controllerchange', () => { if (asked) location.reload(); });
+  sw.register('./sw.js', { updateViaCache: 'none' }).then(r => { reg = r; if (r.waiting) { const t = setInterval(() => { if (calm()) { clearInterval(t); apply(); } }, 300); setTimeout(() => clearInterval(t), 5000); } return sw.ready; }).then(() => { offline = true; const e = $('.offline'); if (e) { e.textContent = 'Listo para jugar sin internet'; e.classList.add('ok'); } }).catch(() => { });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && reg) { apply(); reg.update().catch(() => { }); } });
+}
 boot();

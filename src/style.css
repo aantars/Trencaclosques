@@ -51,3 +51,4 @@ input{font:inherit;font-size:20px;font-weight:650;width:100%;min-height:54px;bor
 .prow{display:flex;gap:8px;align-items:center;border-radius:24px;background:#eef4f2;padding-right:8px}.prow .person{flex:1;background:none}.prow.now{background:#ffeaa6}.prow .ico{background:#fffdf6}.person u,.me u{text-decoration:none;font-weight:750;display:flex;align-items:center;gap:4px;border-radius:14px;padding:7px 12px 7px 8px}.person u{background:var(--coral);color:#fff}.person small{white-space:nowrap}.me u{background:#e6f0f1;font-size:15px}.me u svg,.person u svg{width:20px;height:20px}
 @media(max-width:1000px){.me u{padding:8px;font-size:0;gap:0}}
 @media(max-aspect-ratio:1/1){.form{max-height:78%}}
+#retry{background:var(--coral);color:#fff;border-radius:18px;padding:12px 26px;font-weight:750;font-size:20px;margin-top:8px}
