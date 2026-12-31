@@ -24,7 +24,7 @@ export class Game {
   }
   up(x, y) {
     const d = this.drag, pr = this.press; this.drag = this.press = null; if (!this.live) return;
-    if (d?.on) { const { held, ...s } = this.s, n = d.p !== s.pos[d.i] && move(this.L, s, d.i, d.p); this.s = s; if (n) { this.s = n; this.moves++; this.hooks.change(); this.sfx.drop(); if (gone(n.pos[d.i])) this.boom(n.pos[d.i] - 1, d.p); else if (d.o.type === 'box') { this.sq[d.i] = .5; const q = this.pose(d.i, d.p); this.poof(q.x + .5, q.y + 1); } } this.wake?.(); return; }
+    if (d?.on) { const { held, ...s } = this.s, n = d.p !== s.pos[d.i] && move(this.L, s, d.i, d.p); this.s = s; if (n) { this.s = n; this.moves++; this.hooks.change(); this.sfx.drop(); if (d.o.boom && gone(n.pos[d.i])) this.boom(n.pos[d.i] - 1, d.p); else if (d.o.type === 'box') { this.sq[d.i] = .5; const q = this.pose(d.i, d.p); this.poof(q.x + .5, q.y + 1); } } this.wake?.(); return; }
     if (!pr || Math.hypot(x - pr.x, y - pr.y) > 16) return; const k = this.cellAt(x, y), i = pr.i; if (i !== undefined && taps(this.L.objects[i])) { if (!this.busy(i)) this.rotate(i); return; } if (k !== null) this.go(k);
   }
   boom(j, at) { // la guindilla revienta la roca j
@@ -65,11 +65,11 @@ export class Game {
   // ---------- jefe ----------
   bossTick(dt) {
     const b = this.boss; if (!b || b.off) return; b.t += dt; b.x = this.L.W / 2 + Math.sin(b.t * .4) * this.L.W * .36; b.y = 1.5 + Math.sin(b.t * 1.3) * .3; b.act = Math.max(0, (b.act || 0) - dt); if ((b.next -= dt) > 0 || this.falling) return; b.next = b.every; b.n++;
-    if (b.n % 3 === 0 && this.ask()) return; const c = this.L.objects.map((o, i) => i).filter(i => this.L.objects[i].type !== 'ghost' && !gone(this.s.pos[i]) && !this.goo[i] && !this.under(i) && this.drag?.i !== i); if (!c.length) return; this.throwAt(c[Math.floor(Math.random() * c.length)]);
+    if (b.n % 3 === 0 && this.ask()) return; const c = this.L.objects.map((o, i) => i).filter(i => this.L.objects[i].type !== 'ghost' && !(this.L.objects[i].boom && gone(this.s.pos[i])) && !this.goo[i] && !this.under(i) && this.drag?.i !== i); if (!c.length) return; this.throwAt(c[Math.floor(Math.random() * c.length)]);
   }
   throwAt(i) {
     const b = this.boss; b.act = .8; this.sfx.jump(); b.shot = { x: b.x, y: b.y + .5 }; const a = { ...b.shot };
-    this.tween(.8, t => { const m = this.mid(i); if (b.shot) { b.shot.x = a.x + (m[0] - a.x) * t; b.shot.y = a.y + (m[1] - a.y) * t - Math.sin(t * Math.PI) * .8; } }, lin).then(() => { b.shot = null; const m = this.mid(i); this.splash(...m, 10); this.sfx.land(); if (this.live && !gone(this.s.pos[i]) && !this.under(i) && this.drag?.i !== i) this.goo[i] = { t: b.hold, hp: 3 }; });
+    this.tween(.8, t => { const m = this.mid(i); if (b.shot) { b.shot.x = a.x + (m[0] - a.x) * t; b.shot.y = a.y + (m[1] - a.y) * t - Math.sin(t * Math.PI) * .8; } }, lin).then(() => { b.shot = null; const m = this.mid(i); this.splash(...m, 10); this.sfx.land(); if (this.live && !(this.L.objects[i].boom && gone(this.s.pos[i])) && !this.under(i) && this.drag?.i !== i) this.goo[i] = { t: b.hold, hp: 3 }; });
   }
   ask() { try { if (!this.wk) { this.wk = new Worker(new URL('./boss.worker.js', import.meta.url), { type: 'module' }); this.wk.onmessage = e => this.shove(e.data); this.wk.onerror = () => { this.noWk = true; }; } } catch { this.noWk = true; } if (this.noWk || this.drag || this.stepping || this.anim) return false; this.wk.postMessage({ key: this.def.id + this.pace, def: this.def[this.pace], s: this.s }); return true; }
   shove({ s, out }) { if (!out || !this.live || this.paused || this.drag || this.stepping || this.anim || this.falling || JSON.stringify(this.s) !== s) return; const n = move(this.L, this.s, out.i, out.p); if (!n) return; const v = this.vis[out.i], o = this.L.objects[out.i]; this.s = n; this.par += out.extra; this.boss.act = 1; this.sfx.turn(); if (o.type === 'rot') { const a = v.a, b = this.pose(out.i, out.p).a; this.tween(.4, t => { v.a = a + (b - a) * t; }); } this.poof(...this.mid(out.i)); this.hooks.say(`¡${this.def.boss} ha movido algo!`); this.hooks.change(); }
