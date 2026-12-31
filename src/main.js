@@ -14,6 +14,7 @@ const fmt = n => n.toLocaleString('es-ES'), clock = t => `${Math.floor(t / 60)}:
 const show = (name, html) => { screen_ = name; document.body.dataset.screen = name; ui.innerHTML = html; };
 const on = (sel, f) => ui.querySelectorAll(sel).forEach(e => e.addEventListener('click', () => { sfx.ui(); f(e.dataset, e); }));
 const say = t => { let e = $('#say'); if (!e) { e = document.createElement('div'); e.id = 'say'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('on'), 4600); };
+$('#ver').textContent = 'v' + __VERSION__;
 const hush = () => $('#say')?.classList.remove('on');
 
 async function load(def, pace, char) { const t = ++token; const g = await Game.create(def, pace, char, { change: hud, win: finish, say }); if (t !== token) { g.dispose(); return null; } game?.dispose(); game = g; return g; }

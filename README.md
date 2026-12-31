@@ -17,6 +17,7 @@ Se guarda en cada dispositivo (localStorage, clave `pasito2d.v1`). Para que una 
 
 ## Desarrollo
 - `npm install`, `npm run dev`
+- La versión que se ve en el juego (arriba a la izquierda) es la de `package.json`. Súbela en cada publicación: 1.0.1, 1.0.2…; `npm run build` avisa si se te olvida
 - `npm run build` genera `docs/`. No borres los archivos antiguos de `docs/assets`: los necesitan los dispositivos que aún no se han actualizado
 - `node scripts/demos.mjs` prueba las animaciones de los objetos y `node scripts/extras.mjs` el nivel manual y la copia de seguridad
 - `node scripts/update.mjs <docs anterior> <docs nueva> [docs siguiente]` prueba que actualizar no deja el juego en blanco ni pierde avances
