@@ -2,7 +2,7 @@ import '@fontsource-variable/baloo-2/wght.css'; import './style.css';
 import { WORLDS, LEVELS, BASE, worldOf, news, infoText, target } from './levels.js'; import { Overworld } from './overworld.js'; import { Demo } from './demo.js';
 import { store, score, MULT } from './store.js'; import { sfx, unlock } from './audio.js'; import { Game } from './game.js';
 import { canvas, V, measure } from './stage.js'; import { TOONS, frame, wrap } from './toons.js';
-const CHARS = Object.keys(TOONS), BG = { nyac: '#ffd6e8', mogu: '#ffe48a', paca: '#a8e6df', siesta: '#ffc9a8', cuac: '#a9d4ff', nico: '#c9efb0', bip: '#ffd0c2', luna: '#d9ccff' };
+const CHARS = Object.keys(TOONS), BG = { nyac: '#ffd6e8', mogu: '#ffe48a', paca: '#a8e6df', siesta: '#ffc9a8', cuac: '#a9d4ff', nico: '#c9efb0', bip: '#ffd0c2', luna: '#d9ccff', pepa: '#bfe8c9' };
 const $ = (s, r = document) => r.querySelector(s), ui = $('#ui'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const NAMES = TOONS;
 const PACE = { suave: ['Suave', 'Crece poco a poco y los castillos no tienen jefe.'], medio: ['Medio', 'Más piezas y jefes en los castillos. Puntos ×1,25.'], drastico: ['Drástico', 'Piezas falsas, huecos enormes y jefes sin piedad. Puntos ×1,5.'], extremo: ['Extremo', 'Los puzzles más largos y jefes que no descansan. Puntos ×2.'] };
