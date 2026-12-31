@@ -28,3 +28,6 @@ Se guarda en cada dispositivo (localStorage, clave `pasito2d.v1`). Para que una 
 - `src/worlds.js` mundos, nombres y nivel en que se estrena cada objeto · `levels/` puzzles
 - `src/logic.js` reglas y solucionador · `src/game.js` partida y jefes · `src/overworld.js` mapa
 - `src/toons.js` personajes · `src/art.js` y `src/art-mundos.js` dibujos · `src/store.js` perfiles y puntos
+
+## Copia automática (pendiente de activar)
+Necesita una base de datos en tiempo real de Firebase con las reglas de `firebase-reglas.json`. Se activa compilando con su dirección: escribe `VITE_NUBE=<dirección>` en un archivo `.env.production` y ejecuta `npm run build`. Sin esa dirección, el juego solo ofrece la copia en un archivo. `scripts/nube.mjs` la prueba contra una base de datos simulada.

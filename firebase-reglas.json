@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "copias": {
+      "$codigo": {
+        ".read": "$codigo.matches(/^[A-Z0-9]{12}$/)",
+        ".write": "$codigo.matches(/^[A-Z0-9]{12}$/)",
+        ".validate": "newData.isString() && newData.val().length < 200000"
+      }
+    }
+  }
+}
