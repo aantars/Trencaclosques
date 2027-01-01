@@ -24,6 +24,7 @@ Se guarda en cada dispositivo (localStorage, clave `pasito2d.v1`). Para que una 
 - `node scripts/nuevos.mjs` (con `npm run dev -- --port 5210`) prueba los casos raros de los objetos de los mundos 8 a 12
 - `npm test` comprueba los 760 puzzles (solución, movimientos ideales y orden en que se estrenan los objetos)
 - `node scripts/e2e.mjs 0 4` juega un cuarto de los puzzles en un navegador; `node scripts/flow.mjs` prueba mapa, ayudas, jefes y uso sin conexión (necesitan Playwright; la dirección va en `URL`)
+- `node scripts/dura.mjs "1 2 10" 60 3` y `node scripts/pack.mjs` buscan extremos «de pensar» para el mundo 1 (necesita `g++`)
 - `node scripts/gen.mjs <mundo 0-11> ["10,drastico"]` y `node scripts/pack.mjs` generan puzzles nuevos
 
 ## Dónde está cada cosa

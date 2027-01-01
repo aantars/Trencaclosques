@@ -76,7 +76,7 @@ export class Game {
   // ---------- jefe ----------
   bossTick(dt) {
     const b = this.boss; if (!b || b.off) return; b.t += dt; b.x = this.L.W / 2 + Math.sin(b.t * .4) * this.L.W * .36; b.y = 1.5 + Math.sin(b.t * 1.3) * .3; b.act = Math.max(0, (b.act || 0) - dt); if ((b.next -= dt) > 0 || this.falling) return; b.next = b.every; b.n++;
-    if (b.n % 3 === 0 && this.ask()) return; const c = this.L.objects.map((o, i) => i).filter(i => !['ghost', 'cycle'].includes(this.L.objects[i].type) && !this.L.objects[i].fixed && !(this.L.objects[i].type === 'box' && gone(this.s.pos[i])) && !this.goo[i] && !this.under(i) && this.drag?.i !== i); if (!c.length) return; this.throwAt(c[Math.floor(Math.random() * c.length)]);
+    if (b.n % 3 === 0 && this.def[this.pace].par < 13 && this.ask()) return; /* en los puzzles muy largos el jefe solo lanza pringue: mover piezas echaría a perder el plan */ const c = this.L.objects.map((o, i) => i).filter(i => !['ghost', 'cycle'].includes(this.L.objects[i].type) && !this.L.objects[i].fixed && !(this.L.objects[i].type === 'box' && gone(this.s.pos[i])) && !this.goo[i] && !this.under(i) && this.drag?.i !== i); if (!c.length) return; this.throwAt(c[Math.floor(Math.random() * c.length)]);
   }
   throwAt(i) {
     const b = this.boss; b.act = .8; this.sfx.jump(); b.shot = { x: b.x, y: b.y + .5 }; const a = { ...b.shot };

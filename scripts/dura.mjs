@@ -1,0 +1,9 @@
+// Puzzles de dificultad extremo «de pensar» (de momento solo el mundo 1). Compila scripts/dura.cpp, busca con varias semillas a la vez y guarda en levels/w1.json el mejor que el solucionador del juego dé por bueno.
+// Uso: node scripts/dura.mjs "1 2 10" [segundos] [semillas]   |   node scripts/dura.mjs elegir <nivel> <archivo.json> <índice>
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync, spawn } from 'child_process'; import { compile, solve } from '../src/logic.js';
+const F = new URL('../levels/w1.json', import.meta.url), TARGET = [10, 11, 12, 12, 13, 14, 14, 15, 16, 17], [a, b, c, d] = process.argv.slice(2); // ideal que se busca en cada nivel
+const put = (l, q) => { const r = solve(compile(q), undefined, 60000); if (r.par !== q.par) { console.log(l, 'descartado: el juego dice', r.par ?? r.fail, 'y no', q.par); return false; } const w = JSON.parse(fs.readFileSync(F)), { map, start, goal, objects, par } = q; w[l - 1].extremo = { map, start, goal, objects, par }; fs.writeFileSync(F, JSON.stringify(w)); console.log(`1-${l} extremo ideal ${par}`, JSON.stringify(q.nota)); return true; };
+if (a === 'elegir') process.exit(put(+b, JSON.parse(fs.readFileSync(c))[+d || 0]) ? 0 : 1);
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dura-')), exe = path.join(dir, 'dura'); execFileSync('g++', ['-O3', '-march=native', '-std=c++17', '-o', exe, new URL('dura.cpp', import.meta.url).pathname]);
+const run = (l, s) => new Promise(ok => { let t = ''; const p = spawn(exe, [l, +b || 60, s, TARGET[l - 1]]); p.stdout.on('data', x => t += x); p.on('close', () => ok(JSON.parse(t))); });
+for (const l of a.split(' ').map(Number)) { const all = (await Promise.all(Array.from({ length: +c || 3 }, (_, i) => run(l, i + 1)))).flat().sort((x, y) => y.nota.s - x.nota.s); all.find(q => put(l, q)); } fs.rmSync(dir, { recursive: true });

@@ -5,7 +5,7 @@ export const kindOf = o => o.kind || o.skin;
 export const hasBoss = (l, pace) => l.castle && pace !== 'suave';
 export function kinds(l, pace) { const d = l[pace], s = new Set(d.objects.map(kindOf)); if (d.gates) s.add('gate'); if (d.key) s.add('key'); if (d.map.join('').includes('c')) s.add('crumble'); if (d.map.join('').includes('i')) s.add('ice'); return [...s]; }
 export const news = (l, pace) => [...kinds(l, pace).filter(k => INTRO[k] === l.n), ...(hasBoss(l, pace) ? ['boss'] : [])];
-export const target = (l, pace) => 25 + l[pace].par * { suave: 14, medio: 16, drastico: 18, extremo: 20 }[pace];
+export const target = (l, pace) => 25 + l[pace].par * { suave: 14, medio: 16, drastico: 18, extremo: l.wi ? 20 : 40 }[pace]; // los extremos del mundo 1 son más de pensar
 export const infoText = (k, l) => ({
   plat: ['Plataforma', 'Arrástrala por su raíl. Si tu personaje va encima, viaja con ella.'], crate: ['Caja gruñona', 'Arrástrala y suéltala: cae hasta el suelo. Sirve de escalón y se puede apilar.'], shroom: ['Seta boing', 'Arrástrala donde quieras. Desde encima, tu personaje sale disparado muy alto.'],
   bar: ['Tronco giratorio', 'Tócalo para girarlo. Tumbado sirve de puente.'], slideh: ['Hoja viajera', 'Va de lado a lado. Súbete y arrástrala: te lleva.'], gate: ['Portero y botones', 'El portero no deja pasar. Deja un peso sobre cada botón y se apartará.'], crumble: ['Suelo flojo', 'Aguanta una sola pisada. Cuando lo cruzas, se rompe.'],
